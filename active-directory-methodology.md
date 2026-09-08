@@ -3412,6 +3412,29 @@ msldap "$URL_LDAP" -- dcsync krbtgt
 
 > **Privilege requirement is identical to standard DCSync:** `Replicating Directory Changes` + `Replicating Directory Changes All` rights on the domain root object (Domain Admins / Enterprise Admins / Built-in Administrators have these by default; ACL backdoors granting just these two rights to a low-priv user are a classic AdminSDHolder/RBAC persistence pattern — see §10.8).
 
+### 10.11 Goal Reached — Closeout (do NOT stop at "I have the hashes")
+
+DCSync/NTDS gives you *credentials*, not a *finished engagement*. The most common way to pass the compromise and still fail the report is stopping here. Run this ordered closeout before you move on:
+
+```text
+1. Prove privilege        — capture DA context: nxc smb <DC> -u Administrator -H <hash>  → (Pwn3d!)
+                             screenshot whoami /groups on the DC OR the (Pwn3d!) line.
+2. Prove domain control   — screenshot the krbtgt line ONLY from secretsdump (one hash = total
+                             control). Do NOT paste thousands of hashes into the report — noise, not evidence.
+3. Reach the crown jewels — DA is the means, not the objective. Enumerate + access the actual
+                             sensitive data the client cares about (finance/PII/source/DB) and capture
+                             a directory listing + one redacted sample. Full impact playbook:
+                             exam-mechanics.md Phase 4 (Proving Impact).
+4. Expand the blast radius — check trusts for further/cross-forest compromise (Phase 9); child→parent
+                             via ExtraSids/golden ticket if a parent domain exists.
+5. Persistence            — ONLY if the RoE scopes persistence-validation. Golden/diamond ticket,
+                             AdminSDHolder, DCShadow: §10.4–10.8. Otherwise skip — and log any change
+                             you make for cleanup (pentest-process.md Phase 6).
+6. Write the finding NOW   — impact sentence while it's fresh (reporting/README.md finding schema).
+```
+
+> **Trap:** a documented attack chain from foothold → DA with a clear business-impact statement passes even with a missing flag; a pile of hashes with no impact narrative can fail. Optimise for the report — see [exam-mechanics.md Phase 4](exam-mechanics.md#phase-4-proving-impact-the-part-that-scores) and [reporting/README.md](reporting/README.md).
+
 [↑ Back to top](#active-directory-penetration-testing-methodology)
 
 ---
