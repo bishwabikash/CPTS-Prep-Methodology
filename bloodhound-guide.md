@@ -344,7 +344,7 @@ LIMIT 10
 
 ---
 
-## Step 6: Edge → Action Quick Map
+## Step 6: Edge to Action Quick Map
 
 | BloodHound Edge | What to run | Methodology |
 |----------------|-------------|-------------|

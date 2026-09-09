@@ -4159,7 +4159,7 @@ Got domain credentials? Follow this order:
 
 ## Quick Reference: BloodHound Edge → Action
 
-> **Canonical Edge → Action map:** [bloodhound-guide.md §Step 6](bloodhound-guide.md#step-6-edge-action-quick-map). The table below extends the canonical map with AD-specific entries (GPO-targeted edges, `MemberOf` group abuses, `HasSIDHistory`) that pair with this methodology's phase numbering.
+> **Canonical Edge → Action map:** [bloodhound-guide.md §Step 6](bloodhound-guide.md#step-6-edge-to-action-quick-map). The table below extends the canonical map with AD-specific entries (GPO-targeted edges, `MemberOf` group abuses, `HasSIDHistory`) that pair with this methodology's phase numbering.
 
 ```text
 BloodHound shows an edge from your owned principal? Do this:
