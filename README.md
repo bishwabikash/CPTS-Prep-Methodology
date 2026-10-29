@@ -57,7 +57,12 @@ cd ~/cpts-exam
 # 5. Screenshot tool ready
 # Flameshot (Linux), greenshot (Win). Test before the exam — a missed screenshot at 2am can fail the report.
 
-# 6. Time budget written down (10 days):
+# 6. VPN path check — tunnel must pass large responses, not just pings
+curl -s -o /dev/null -w '%{time_total}\n' http://<TARGET>/<FILE_OVER_4KB>
+# <1KB replies fast but >1KB hangs then resets = tunnel MTU blackhole, not a dead target
+sudo ip link set dev tun0 mtu 1350         # HTB breakpoint: 1400 fails, 1380 works
+
+# 7. Time budget written down (10 days):
 #    Day 1-2  : Enumeration + first foothold attempts
 #    Day 3-7  : Exploitation, lateral movement, domain compromise
 #    Day 8-10 : Report writing — DO NOT push reporting into Day 9
