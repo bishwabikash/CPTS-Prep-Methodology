@@ -1,11 +1,12 @@
 # Recon Automation Scripts
 
-Five scripts. Three for on-host post-foothold enumeration (read-only), two for the BadSuccessor / dMSA chain.
+Six scripts. One checks your own Kali. Three for on-host post-foothold enumeration (read-only), two for the BadSuccessor / dMSA chain.
 
 > **NOT EDR-aware.** These scripts invoke nxc / kerbrute / SharpHound / bloodhound-ce-python — textbook EDR signatures (LDAP+SAMR volume, Kerberos 4768 spikes, SharpHound `--ZipFilename` on disk). Use on CPTS labs and engagement-scoped targets. For EDR-instrumented real-world hosts, switch to the pure-LOTL paths: [enumeration-methodology.md §1.2](../enumeration-methodology.md), [linux-methodology.md §3.3](../linux-methodology.md), [windows-methodology.md §4.1](../windows-methodology.md), and the `[adsisearcher]` / `runas /netonly` techniques in [active-directory-methodology.md](../active-directory-methodology.md). For in-memory tradecraft (AMSI/ETW patching, SGN encoding, donut), see [av-evasion.md](../av-evasion.md).
 
 | Script | Purpose | When |
 |---|---|---|
+| [toolcheck.sh](toolcheck.sh) | Checks this Kali has every tool, version and wordlist the methodology calls, and prints the install command for anything missing (`-q` = problems only) | Day 0, and after any `apt full-upgrade` |
 | [recon.py](recon.py) (default `--mode external`) | Kali-side external scanner — Phase 0-3 against a remote target | You only have an IP and need open ports + service enum |
 | [recon.py](recon.py) `--mode host` | On-host post-foothold (Linux) — Python equivalent of recon.sh | Linux foothold with `python3` available |
 | [recon.sh](recon.sh) | On-host post-foothold (Linux) — pure POSIX shell | Linux foothold without Python (busybox, minimal containers) |

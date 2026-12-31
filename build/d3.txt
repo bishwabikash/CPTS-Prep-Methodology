@@ -1,0 +1,214 @@
+# rev @@ 12. Reverse engineering @@ Go from cheap to expensive: `file` → `strings` → **diec** (packer?) → decompiler → debugger. Rename variables as you understand them; that is most of the work.
++file-strings @@ First look at any binary (file, binutils) @@ file ./chall; strings -n 8 ./chall | less @@ objdump -d -M intel ./chall | less @@ readelf -a ./chall | less
+detect-it-easy @@ Detects compiler, packer and protector @@ diec ./chall
+ghidra @@ Full decompiler suite, free @@ ghidra
++ida-free @@ IDA Free 9.4, installed in /opt; not on your PATH @@ /opt/ida-free-9.4/ida ./chall
++ghidra-mcp @@ Bridge that lets an AI client query Ghidra (~/.local/bin) @@ ghidra-mcp --help
+rizin-cutter,rz-ghidra @@ Rizin GUI with the Ghidra decompiler built in @@ cutter ./chall
+rizin @@ CLI reversing framework, fork of radare2 @@ rizin -A ./chall @@ afl; pdf @ main; pdg @ main   # inside; pdg needs rz-ghidra
+radare2 @@ The original; rabin2, rax2 and radiff2 are handy alone @@ r2 -A ./chall @@ rabin2 -I ./chall @@ rax2 0x41424344
+gdb @@ The debugger @@ gdb -q ./chall @@ b *main; run; x/20gx $rsp; info registers   # inside
++pwndbg @@ GDB build with exploit-focused views @@ pwndbg ./chall
+gdb-multiarch,libc6-armhf-cross @@ Debugs ARM, MIPS and other architectures @@ gdb-multiarch -q ./chall
++angr-z3-frida @@ Symbolic execution, constraint solving and runtime hooking @@ angr-python solve.py @@ python3 -c "from z3 import *" @@ frida-trace -i strcmp ./chall
+gef,gdb-peda @@ GDB extensions; gef is the better maintained @@ gef ./chall
+edb-debugger @@ GUI debugger for Linux, like OllyDbg @@ edb --run ./chall
+ollydbg @@ 32-bit Windows debugger, runs under wine @@ ollydbg
++ltrace-strace @@ Library and system calls; ltrace often shows the strcmp @@ ltrace ./chall @@ strace -f ./chall
+upx-ucl @@ Unpacks UPX @@ upx-ucl -d packed -o unpacked
+jadx @@ **Android first choice**: APK to Java @@ jadx -d out app.apk @@ jadx-gui app.apk
+apktool @@ APK to smali and back, for patching @@ apktool d app.apk -o app @@ apktool b app -o new.apk
+dex2jar,jd-gui,bytecode-viewer @@ DEX to JAR; Java decompiler GUIs @@ d2j-dex2jar app.apk @@ jd-gui app-dex2jar.jar
+libsmali-java @@ smali assembler and disassembler @@ baksmali d classes.dex -o out
+quark-engine @@ Scores Android malware behaviour @@ quark -a app.apk -s
+android-sdk,google-nexus-tools @@ Android platform tools; adb and fastboot @@ nexus-adb devices
+pyinstxtractor @@ Unpacks PyInstaller executables @@ pyinstxtractor chall.exe
+python3-pyinstaller,pyinstaller @@ Packs Python into one executable @@ pyi-archive_viewer chall
+readpe,ruby-pedump @@ PE headers, sections and resources @@ readpe file.exe @@ pesec file.exe
++dotnet-rcedit @@ .NET 8 SDK, and rcedit for editing EXE resources @@ dotnet --info @@ rcedit --help
+capstone-tool,python3-capstone,python3-distorm3 @@ Disassemble raw bytes @@ cstool x64 "4889e5"
+nasm,clang @@ Assembler and compiler @@ nasm -f elf64 s.asm -o s.o
+imhex,hexwalk,ncurses-hexedit,shed,xxd @@ Hex editors. ImHex has a pattern language @@ imhex @@ xxd file | head
+bpf-linker,bpftool @@ eBPF linker, and bpftool to inspect loaded programs @@ sudo bpftool prog list @@ bpf-linker --help
+
+# pwn @@ 13. Binary exploitation and fuzzing @@ Start with **checksec**; its output tells you which technique is possible. Then find the offset, leak an address, and build the chain with pwntools.
++pwntools @@ Exploit scripting library; also gives the pwn and checksec commands @@ pwn checksec ./chall @@ pwn template ./chall --host $IP --port 1337 > x.py @@ pwn cyclic 200 @@ pwn cyclic -l 0x6161616c
++one_gadget-seccomp-tools @@ One-shot libc gadgets and seccomp filters @@ one_gadget libc.so.6 @@ seccomp-tools dump ./chall
+ropper,+ropgadget @@ ROP gadget search @@ ropper --file ./chall --search "pop rdi" @@ ROPgadget --binary ./chall --ropchain
++msf-pattern @@ Offset finding and small assemblers from Metasploit @@ msf-pattern_create -l 300 @@ msf-pattern_offset -l 300 -q 0x41336341 @@ msf-nasm_shell
+qemu-user,qemu-system-x86 @@ Runs ARM or MIPS binaries, or a kernel challenge @@ qemu-arm -L /usr/arm-linux-gnueabihf ./chall @@ qemu-arm -g 1234 ./chall
+afl++ @@ Coverage-guided fuzzing @@ afl-cc -o t t.c && afl-fuzz -i in -o out -- ./t @@
+spike,sfuzz,bed,doona @@ Network protocol fuzzers @@ generic_send_tcp $IP 9999 trun.spk 0 0 @@ doona -m HTTP -t $IP
+offsec-awae-python2,python2 @@ Python 2 for old exploits @@ python2 old_exploit.py
+
+# crypto @@ 14. Crypto and steganography @@ For stego, work in this order: `file`, `exiftool`, `strings`, `binwalk`, then format-specific tools. Then **stegseek** for JPEG and **zsteg** for PNG.
+python3-ciphey @@ Guesses and decodes layered encodings @@ ciphey -t "aGVsbG8="
+stegseek @@ Cracks steghide passwords in seconds @@ stegseek image.jpg /usr/share/wordlists/rockyou.txt
++zsteg @@ LSB data in PNG and BMP @@ zsteg -a image.png
+sagemath,python3-sage,python3-gmpy2 @@ Number theory, lattices and elliptic curves @@ sage solve.sage
++rsactftool @@ Tries many attacks on a weak RSA key @@ RsaCtfTool --publickey key.pem --private
++openssl @@ Keys, certificates and ciphers @@ openssl rsa -pubin -in pub.pem -text -noout @@ openssl enc -d -aes-256-cbc -pbkdf2 -in f.enc -k pass
+ccrypt @@ Simple file encryption (.cpt) @@ ccdecrypt file.cpt
+aeskeyfind,rsakeyfind,aesfix @@ Recover keys from memory images @@ aeskeyfind mem.raw @@ rsakeyfind mem.raw
+libimage-exiftool-perl @@ **Metadata, always run it** @@ exiftool image.jpg
+exiv2,exifprobe,metacam @@ Other metadata readers @@ exiv2 -pa image.jpg
+steghide @@ Data in JPEG, BMP, WAV and AU @@ steghide info image.jpg @@ steghide extract -sf image.jpg -p ""
+stegcracker @@ Brute forces steghide passwords (slow) @@ stegcracker image.jpg /usr/share/wordlists/rockyou.txt
+stegosuite,stegsnow,snowdrop @@ Image GUI, whitespace stego and text watermarks @@ stegsnow -C file.txt
+cryptsetup,cryptsetup-bin,cryptsetup-initramfs,cryptsetup-nuke-password @@ LUKS volumes; the nuke add-on destroys keys on purpose @@ sudo cryptsetup luksOpen disk.img x
+gtkhash @@ Checksum GUI @@ gtkhash
+
+# forensics @@ 15. Forensics and incident response @@ Work on a **copy** and record its hash. Disk: mmls → fls → icat. Network: Wireshark. Windows logs: chainsaw. Memory: Volatility 3 (`vol`).
+sleuthkit @@ File-system forensics from the CLI @@ mmls disk.img @@ fls -r -o 2048 disk.img @@ icat -o 2048 disk.img 1234 > out.bin
++volatility3 @@ Memory image analysis @@ vol -f mem.raw windows.info @@ vol -f mem.raw windows.pslist @@ vol -f mem.raw windows.hashdump
+libemail-outlook-message-perl,mpack,msitools @@ Open Outlook messages, email attachments and MSI installers @@ msgconvert mail.msg @@ munpack mail.eml @@ msiextract setup.msi
+autopsy @@ Browser UI for Sleuth Kit @@ sudo autopsy
+binwalk,binwalk3 @@ Finds and extracts embedded files @@ binwalk -e firmware.bin
+unblob,sasquatch @@ More accurate extractor; sasquatch handles odd vendor SquashFS @@ unblob firmware.bin
+foremost,scalpel,magicrescue,recoverjpeg @@ File carving @@ foremost -i disk.img -o out/
+bulk-extractor @@ Pulls emails, URLs and keys from any image @@ bulk_extractor -o out/ disk.img
+testdisk,photorec,gpart @@ Partition repair, and photorec for files @@ sudo testdisk disk.img
+extundelete,ext4magic,ext3grep,scrounge-ntfs,undbx @@ Undelete for ext, NTFS and Outlook Express @@ extundelete disk.img --restore-all
+ddrescue,safecopy,myrescue,recoverdm @@ Copy failing disks @@ dd_rescue /dev/sdX disk.img
+dc3dd,dcfldd,guymager @@ Imaging with hashes @@ sudo dc3dd if=/dev/sdX of=disk.img hash=sha256 log=img.log
+ewf-tools,afflib-tools,xmount @@ E01 and AFF image formats @@ sudo ewfmount img.E01 /mnt/ewf
+dislocker @@ Opens BitLocker volumes @@ sudo dislocker -V disk.img -uPASSWORD -- /mnt/bl
+fatcat,zerofree,gdisk,gparted,parted,cgpt @@ File-system and partition tools @@ fatcat disk.img -i
+plaso,python3-plaso @@ Super timelines. Kali prefixes the commands with plaso-. **Currently crashes at startup on this machine**, see the broken tools list @@ plaso-log2timeline --storage-file t.plaso disk.img @@ plaso-psort -o l2tcsv -w timeline.csv t.plaso
+chainsaw,sigma-cli @@ Hunts Windows event logs with Sigma rules @@ chainsaw search "mimikatz" evtx/ @@ sigma-cli --help
+grokevt @@ Older .evt log reader @@ grokevt-parselog -h
+regripper,reglookup,libhivex-bin,winregfs @@ Registry hives offline @@ regripper -r NTUSER.DAT -a @@ hivexsh SYSTEM
+pst-utils @@ Outlook PST @@ readpst -o out/ mail.pst
+oletools @@ **Office macros** @@ olevba doc.docm @@ oleid doc.doc @@ rtfobj file.rtf
+pdfid,pdf-parser @@ Suspicious PDF analysis @@ pdfid file.pdf @@ pdf-parser -s /JavaScript file.pdf
+dumpzilla,galleta,pasco @@ Browser artefacts: Firefox and old IE @@ dumpzilla ~/.mozilla/firefox/PROFILE
+rifiuti,rifiuti2,vinetto @@ Recycle Bin and Thumbs.db @@ rifiuti-vista '$Recycle.Bin/'
+missidentify,forensics-colorize,forensic-artifacts,mac-robber,python3-dfdatetime,python3-dfvfs,python3-dfwinreg @@ Supporting tools and libraries @@ missidentify -r ./files
+dwarf2json @@ Builds Linux symbol files for Volatility 3 @@ dwarf2json linux --elf vmlinux > sym.json
+memdump @@ Dumps physical memory (modern kernels restrict this) @@ sudo memdump > mem.raw
+hashdeep,ssdeep,hashrat @@ Recursive and fuzzy hashing @@ hashdeep -r dir/ > hashes.txt @@ ssdeep -b file
+yara @@ Pattern matching for malware @@ yara -r rules.yar ./samples
+clamav @@ Antivirus scan @@ clamscan -r ./samples
+chkrootkit,rkhunter,unhide,unhide.rb @@ Rootkit and hidden-process checks @@ sudo chkrootkit @@ sudo rkhunter --check --sk
+7zip,unar,unrar,cabextract @@ Archives; 7z also opens ISO, MSI and VHD @@ 7z x file.7z @@ unar file.rar
++etl-tools @@ Windows ETL traces to pcap or XML (~/.local/bin) @@ etl2pcap -h @@ etl2xml -h
++malware-lab @@ Your own lab script in ~/malware-lab @@ ls ~/malware-lab
+
+# net @@ 16. Traffic capture and MITM @@ Reading captures is a core CTF skill. MITM tools disrupt real networks, so use them only on a segment you are allowed to test.
+wireshark,tshark,wireshark-common @@ Main analyser. Try Statistics → Protocol Hierarchy first @@ wireshark cap.pcapng @@ tshark -r cap.pcapng -Y http.request -T fields -e http.host -e http.request.uri
+tcpdump @@ Capture from the CLI @@ sudo tcpdump -i tun0 -w cap.pcap @@ sudo tcpdump -i tun0 icmp   # proves blind RCE
+tcpflow,tcpick,chaosreader,bruteshark,xplico @@ Rebuild sessions and files from a capture @@ tcpflow -r cap.pcap -o flows/ @@ brutesharkcli --help
+ngrep @@ grep for packets @@ sudo ngrep -d eth0 -W byline "password" port 80
+netsniff-ng,tcpreplay,hexinject,t50,netwag @@ Capture, replay and build packets @@ sudo tcpreplay -i eth0 cap.pcap
+python3-scapy @@ Python packet library and shell @@ sudo scapy
+bettercap,bettercap-ui @@ Modern MITM for LAN, Wi-Fi and BLE @@ sudo bettercap -iface eth0 @@ net.probe on; net.show   # inside
+ettercap-graphical @@ Classic MITM GUI @@ sudo ettercap -G
+dsniff @@ arpspoof, dnsspoof and password sniffing @@ sudo arpspoof -i eth0 -t $IP $GW
+inetsim @@ Fakes common internet services for malware analysis @@ sudo inetsim
+dnschef @@ Fake DNS proxy, good for malware and mobile @@ sudo dnschef --fakeip $LHOST --interface 0.0.0.0
+sslsplit,sslstrip,sslsniff @@ TLS interception (HSTS defeats sslstrip) @@ sslsplit -h
+above @@ Passive finder of weak network protocols @@ sudo above --interface eth0 --timer 120
+yersinia @@ Layer 2: STP, DTP, CDP, DHCP @@ sudo yersinia -G
+macchanger,multimac @@ Changes your MAC @@ sudo macchanger -r eth0
+evil-ssdp @@ Fake UPnP devices to collect credentials @@ evil-ssdp eth0
+netsed,ferret-sidejack,hamster-sidejack,driftnet,fiked,sniffjoke @@ Older interception tools @@ sudo driftnet -i eth0
+arpwatch,darkstat,snort @@ Monitoring and intrusion detection @@ snort --version
+portspoof,sentrypeer @@ Defensive decoys @@ portspoof -h
+vlan,voiphopper @@ VLAN interfaces and VLAN hopping @@ sudo voiphopper -h
+ethtool,ifenslave,iw,rfkill @@ Interface configuration @@ sudo ethtool eth0 @@ rfkill list
+
+# wifi @@ 17. Wi-Fi @@ Needs an adapter with monitor mode and injection. Flow: monitor → capture a handshake or PMKID → crack with hashcat mode 22000. Test only networks you own or are hired to test.
+aircrack-ng @@ The standard suite @@ sudo airmon-ng check kill; sudo airmon-ng start wlan0 @@ sudo airodump-ng wlan0mon @@ sudo airodump-ng -c 6 --bssid $BSSID -w cap wlan0mon @@ aircrack-ng -w /usr/share/wordlists/rockyou.txt cap-01.cap
+hcxtools,hcxdumptool @@ Capture PMKIDs, then convert for hashcat @@ sudo hcxdumptool -i wlan0 -w cap.pcapng @@ hcxpcapngtool -o h.22000 cap.pcapng @@ hashcat -m 22000 h.22000 /usr/share/wordlists/rockyou.txt
+wifite @@ Automates the usual attacks @@ sudo wifite
+airgeddon,fluxion,fern-wifi-cracker @@ Menu or GUI driven auditing @@ sudo airgeddon
+reaver,bully,pixiewps,pskracker @@ WPS PIN and default keys @@ sudo wash -i wlan0mon @@ sudo reaver -i wlan0mon -b $BSSID -K 1 -vv
+kismet,kismet-core,kismet-logtools,kismet-capture-* @@ Passive detector with a web UI @@ sudo kismet -c wlan0mon
+cowpatty,asleap,eapmd5pass @@ Older WPA, LEAP and EAP-MD5 crackers @@ cowpatty -r cap.cap -f words.txt -s SSID
+eaphammer,hostapd-wpe,hostapd-mana,berate-ap,freeradius,freeradius-wpe,wpa-sycophant @@ WPA-Enterprise evil twins and relays @@ eaphammer --help @@ sudo hostapd-wpe /etc/hostapd-wpe/hostapd-wpe.conf
+wifiphisher,wifipumpkin3,wifi-honey @@ Rogue access points and captive portals @@ sudo wifipumpkin3
+mdk3,mdk4 @@ 802.11 stress tests; disruptive, lab only @@ mdk4 --help
+sparrow-wifi,horst,hak5-wifi-coconut,wig-ng,proximoth @@ Spectrum and device analysis @@ sudo sparrow-wifi
+cupid-hostapd,cupid-wpasupplicant @@ Heartbleed over EAP @@ cupid-hostapd -h
+routerkeygenpc @@ Default router keys from the SSID @@ routerkeygen-cli -h
+apple-bleee,owl @@ Apple BLE and AWDL research @@ owl -h
+sakis3g,vwifi-tool @@ 3G modem helper; virtual Wi-Fi control @@ sakis3g help
+
+# radio @@ 18. Bluetooth, RFID and SDR @@ All of these need specific hardware: a BT adapter, Ubertooth, Proxmark3, HackRF or RTL-SDR.
+bluez @@ Bluetooth stack and tools @@ bluetoothctl scan on
+bluelog,btscanner,blueranger,redfang,blue-hydra @@ Discover Bluetooth devices @@ sudo btscanner
+bluesnarfer,spooftooph @@ Data theft from old phones; identity spoofing @@ sudo spooftooph -h
+crackle @@ Cracks BLE legacy pairing @@ crackle -i ble.pcap -o dec.pcap
+ubertooth @@ Bluetooth sniffing hardware @@ ubertooth-btle -f -c ble.pcap
+proxmark3,proxmark3-common @@ RFID and NFC @@ proxmark3 /dev/ttyACM0
+rfdump @@ RFID tag GUI @@ rfdump
+rtl-sdr,soapysdr-tools @@ RTL-SDR dongle tools @@ rtl_test @@ rtl_fm -f 433920000 -M am -s 200k out.raw
+gnuradio,gr-iqbal,gr-osmosdr @@ Build signal chains visually @@ gnuradio-companion
+hackrf @@ HackRF utilities @@ hackrf_info @@ hackrf_transfer -r cap.iq -f 433920000 -s 2000000
+rfcat @@ Sub-GHz with YARD Stick One @@ sudo rfcat -r
+gqrx-sdr,sdrangel,inspectrum @@ Receivers and signal analysis @@ inspectrum cap.iq
+multimon-ng @@ Decodes POCSAG, DTMF and AFSK audio @@ multimon-ng -a DTMF -t wav tones.wav
+kalibrate-rtl,uhd-host,uhd-images,chirp @@ Calibration, USRP drivers and radio programming @@ uhd_find_devices
+
+# hardware @@ 19. Hardware and firmware @@ Find UART or SPI, dump the flash, extract it, then reverse the binaries.
+flashrom @@ Reads and writes flash chips @@ flashrom -p ch341a_spi -r dump.bin
+openocd @@ JTAG and SWD debugging @@ openocd -f interface/stlink.cfg -f target/stm32f1x.cfg
+minicom,cutecom,screen @@ Serial consoles @@ sudo minicom -D /dev/ttyUSB0 -b 115200
+i2c-tools @@ I2C bus access @@ sudo i2cdetect -y 1
+firmware-mod-kit @@ Unpack and rebuild firmware (/opt/firmware-mod-kit) @@ ls /opt/firmware-mod-kit/trunk
+vboot-kernel-utils,vboot-utils @@ ChromeOS verified boot tools @@ futility help
+
+# voip @@ 20. VoIP @@ Look for UDP 5060 (SIP). Enumerate extensions, then crack one.
+sipvicious @@ Scan, find extensions, crack @@ svmap $IP @@ svwar -m INVITE -e 100-200 $IP @@ svcrack -u 100 -d words.txt $IP
+sippts @@ Modern SIP audit suite @@ sippts scan -i $IP
+sipcrack,sipsak,sipp,siparmyknife,protos-sip @@ SIP capture cracking, probing and fuzzing @@ sipdump -p cap.pcap out.txt @@ sipsak -s sip:100@$IP
+enumiax @@ IAX2 user enumeration @@ enumiax -d words.txt $IP
+rtpbreak,rtpinsertsound,rtpmixsound,ohrwurm,libfindrtp @@ RTP analysis and audio injection @@ rtpbreak -h
+iaxflood,inviteflood,rtpflood @@ VoIP flooders; denial of service, isolated lab only @@ inviteflood -h
+
+# cloud @@ 21. Cloud, containers and supply chain @@ From an SSRF or a leaked key, ask first: *who am I and what can I do?*
+pacu @@ AWS exploitation framework @@ pacu
+cloud-enum,cloudbrute,s3scanner @@ Public buckets and resources by keyword @@ cloud_enum -k company @@ s3scanner -bucket company-backup
+dufflebag @@ Searches public EBS snapshots for secrets @@ dufflebag -h
+peirates @@ Kubernetes attacks from inside a pod @@ peirates
+trivy,syft @@ Image CVE scan, and SBOM creation @@ trivy image nginx:latest @@ syft nginx:latest
+cosign,slimtoolkit @@ Image signing and shrinking @@ cosign version
+cri-tools,kubernetes-helm,kustomize,calicoctl,cilium-cli,hubble,tetragon,eksctl,terraform,spire @@ Cluster and infrastructure clients @@ helm version
++docker @@ Containers; membership of the docker group equals root @@ docker run --rm -it kalilinux/kali-rolling bash @@ docker run -v /:/mnt --rm -it alpine chroot /mnt sh   # docker-group privesc
+
+# social @@ 22. Social engineering @@ Needs written authorisation that names phishing. In CTFs it appears as "a user opens your file or link".
+set @@ Social-Engineer Toolkit @@ sudo setoolkit
+gophish @@ Phishing campaign manager @@ sudo gophish
+evilginx2 @@ Reverse-proxy phishing that captures sessions @@ evilginx2 -h
+phishery @@ Word template that asks for credentials @@ phishery -h
+
+# vulnmgmt @@ 23. Vulnerability management and audit @@ Broad scanners and code audit. Useful on real engagements, rarely in CTFs.
+gvm,gvmd,gvmd-common,gsad,gvm-tools,openvas-scanner,ospd-openvas,notus-scanner,greenbone-feed-sync @@ Greenbone (OpenVAS); setup takes a long time @@ sudo gvm-setup @@ sudo gvm-start
+defectdojo,rekono,faraday,faraday-cli,faraday-agent-dispatcher @@ Collect and track findings @@ faraday-server --help
+graudit @@ Grep-based source audit @@ graudit -d php ./src
+nipper-ng @@ Reviews router and firewall configurations @@ nipper --help
+fwbuilder @@ Firewall rule GUI @@ fwbuilder
+opentaxii @@ Threat-intelligence sharing server @@ dpkg -L opentaxii
+
+# dos @@ 24. Stress and denial-of-service testers @@ Installed on your system and listed for completeness. They are out of scope on HTB and almost every engagement, so no attack commands are given. Run them only against your own isolated lab.
+slowhttptest,goldeneye,thc-ssl-dos @@ HTTP and TLS resource exhaustion testers @@ slowhttptest -h
+dhcpig @@ DHCP pool exhaustion tester @@ dhcpig -h
+
+# notes @@ 25. Notes, reporting and helpers @@ Write as you go. Screenshot each proof with the IP visible.
++reptor @@ Pushes notes, images and findings to SysReptor @@ reptor conf @@ reptor file proof.png @@ reptor nmap --xml --upload -i nmap.xml
+flameshot @@ Screenshots with arrows and blur @@ flameshot gui
+xmlstarlet,jsbeautifier,brotli,zbar-tools,genisoimage,restic,rdate @@ Small format helpers: XML, JavaScript, Brotli, QR codes, ISO images, restic backups and clock sync @@ xmlstarlet fo file.xml @@ js-beautify app.js @@ zbarimg qr.png @@ restic -r ./repo snapshots
+dradis @@ Report collaboration server @@ sudo dradis
+joplin,obsidian,zim @@ Note taking @@ obsidian
+recordmydesktop,xclip @@ Screen recording and clipboard @@ cat file | xclip -selection clipboard
+kali-tweaks,kali-menu @@ Kali settings, including weak legacy crypto for old targets @@ kali-tweaks
+gemini-cli,shell-gpt,llm-tools-nmap,mcp-kali-server @@ AI assistants and MCP bridges. Do not send client data to them @@ sgpt --help
+openvpn @@ HTB VPN; your profiles are in your home folder @@ sudo openvpn "$HOME/lab.ovpn"
+vpnc,vopono,tailscale @@ Other VPN clients @@ vopono --help
+code,zeditor,vim-gtk3,mc @@ Editors and file manager @@ code .
+expect,dos2unix @@ Script interactive programs; fix line endings @@ dos2unix script.sh
++rlwrap-krb @@ rlwrap adds history to shells; krb5-user gives kinit and klist @@ rlwrap nc -lvnp 4444 @@ KRB5CCNAME=user.ccache klist
+git,subversion,mercurial @@ Version control clients; useful on exposed .git or .svn folders @@ git log -p --all @@ svn log $URL
+python3-pip,pipx,python3-virtualenv,python3-requests @@ Python packaging. Kali blocks system-wide pip, so use pipx or a virtualenv @@ pipx install TOOL @@ virtualenv venv && . venv/bin/activate
+plocate,lvm2,netbase,snmpd,rake @@ File search, LVM volumes, base network data, an SNMP agent and a Ruby build tool @@ plocate flag.txt @@ sudo lvs
+xspy,wotmate @@ Watches keystrokes on an open X server; PGP trust paths @@ xspy

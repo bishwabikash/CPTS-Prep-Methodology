@@ -11,6 +11,13 @@ All Cypher queries run in the BloodHound UI → Analysis → Custom Query.
 
 ## BloodHound CE Setup
 
+On Kali the packaged build is quicker than Docker. Use one or the other: both listen on 8080, as does Burp.
+
+```bash
+bloodhound-start     # http://127.0.0.1:8080, first login admin / admin
+bloodhound-stop
+```
+
 ```bash
 # === Install via official docker-compose (PostgreSQL + Neo4j + API + UI) ===
 mkdir -p ~/bloodhound-ce && cd ~/bloodhound-ce
@@ -92,7 +99,7 @@ proxychains4 bloodhound-ce-python -u '<USER>' -p '<PW>' -ns <DC_IP> -d <DOMAIN> 
 # From Linux — RustHound-CE (Rust collector, faster than bloodhound-ce-python on large domains, single static binary)
 # https://github.com/g0h4n/RustHound-CE   (CE schema; the legacy NH-RED-TEAM/RustHound emits BH 4.x JSON)
 rusthound-ce -d <DOMAIN> -u '<USER>@<DOMAIN>' -p '<PW>' -i <DC_IP> -z              # cleartext
-rusthound-ce -d <DOMAIN> -u '<USER>@<DOMAIN>' --hashes 'aad3b435b51404eeaad3b435b51404ee:<NT_HASH>' -i <DC_IP> -z   # NTLM hash auth
+bloodhound-ce-python -d <DOMAIN> -u '<USER>' --hashes ':<NT_HASH>' -dc <DC_FQDN> -ns <DC_IP> -c All --zip   # rusthound-ce has no --hashes
 
 # RustHound-CE through SOCKS — talks SOCKS5 natively (avoids LDAP-over-proxychains timeouts)
 ALL_PROXY=socks5://127.0.0.1:1080 rusthound-ce -d <DOMAIN> -u '<USER>@<DOMAIN>' -p '<PW>' -i <DC_IP> -z
