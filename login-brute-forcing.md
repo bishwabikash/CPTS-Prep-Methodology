@@ -445,6 +445,9 @@ nxc winrm <TARGET> -u <USER> -p '<PASS>'
 nxc ldap <DC_IP> -u <USER> -p '<PASS>'
 nxc mssql <TARGET> -u <USER> -p '<PASS>'
 nxc rdp <TARGET> -u <USER> -p '<PASS>'
+# no [+]/[-] line (e.g. hang/timeout vs xrdp) = failed TEST, not failed login — confirm with a real client:
+#   Xvfb :99 & DISPLAY=:99 xfreerdp3 /v:<TARGET> /u:<USER> /p:'<PASS>' /cert:ignore   (window appears = authenticated)
+# Linux + 3389 = xrdp; assumed-breach creds can be RDP-only while sshd refuses them
 nxc ssh <TARGET> -u <USER> -p '<PASS>'
 nxc ftp <TARGET> -u <USER> -p '<PASS>'
 nxc vnc <TARGET> -p '<PASS>'

