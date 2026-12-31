@@ -14,28 +14,37 @@ code,pre{font-family:ui-monospace,monospace;font-size:.86rem}code{background:var
 .c{display:flex;background:var(--code);border-radius:4px;margin:.3rem 0;align-items:flex-start}.c pre{margin:0;padding:.5rem .7rem;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .c button{font:inherit;font-size:.75rem;background:none;border:0;color:var(--ac);padding:.55rem .7rem;cursor:pointer}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;vertical-align:top;padding:.4rem .6rem .4rem 0;border-bottom:1px solid var(--line)}#index td:first-child small{display:block;margin:0}#index td{min-width:3rem}
+#vt{display:none;font:inherit;font-size:.85rem;color:var(--ac);background:none;border:0;padding:.6rem 0 .2rem;cursor:pointer}#vt::after{content:" \25BE"}#vt[aria-expanded=true]::after{content:" \25B4"}
+.tc{font:inherit;font-size:.75rem;background:none;border:0;color:var(--ac);padding:.2rem .5rem;cursor:pointer}
 [hidden]{display:none!important}
-@media(max-width:820px){body{display:block}nav{position:static;height:auto;max-height:11rem;border:0;border-bottom:1px solid var(--line)}main{padding:0 1rem 3rem}.v{grid-template-columns:repeat(2,minmax(0,1fr))}html{scroll-padding-top:12rem}}
-@media print{nav,.bar,.c button{display:none}body{display:block}}
+@media(max-width:820px){body{display:block}nav{position:static;height:auto;max-height:11rem;border:0;border-bottom:1px solid var(--line)}main{padding:0 1rem 3rem}#vt{display:block}.v{display:none;grid-template-columns:repeat(2,minmax(0,1fr))}#vt[aria-expanded=true]+.v{display:grid}.bar{padding:.6rem 0 .4rem}html{scroll-padding-top:7rem}}
+@media print{nav,.bar,.c button,.tc{display:none}body{display:block}}
 </style>
 <nav aria-label="Sections">{{NAV}}</nav><main>
-<div class=bar><input id=q type=search aria-label="Search tools" placeholder="Search a tool, command or task, for example kerberos  (press /)"><div class=v>{{VARS}}</div><p id=n role=status></p></div>
+<div class=bar><input id=q type=search aria-label="Search tools" placeholder="Search a tool, command or task, for example kerberos  (press /)"><button type=button id=vt aria-expanded=false aria-controls=vb>Your values</button><div class=v id=vb>{{VARS}}</div><p id=n role=status></p></div>
 <div id=start><h1>Kali CTF and pentest field manual</h1><p class=in>{{LEAD}}</p>{{START}}</div>
 {{BODY}}
 <section id=index><h2>Full package index</h2><p class=in>Every package with all the commands it installs. The last column links to its section.</p><div class=tw><table><tr><th>Package<th>Description<th>Commands<th>Section</tr>{{IDX}}</table></div></section>
 </main><script>
 const $=s=>[...document.querySelectorAll(s)],q=document.getElementById('q'),n=document.getElementById('n');
+const st=document.getElementById('start'),cmds=$('#start table').filter(t=>t.rows[0].cells[t.rows[0].cells.length-1].textContent=='First command');
+const trs=cmds.flatMap(t=>[...t.rows].slice(1)).map(e=>[e,e.textContent.toLowerCase()]);
 const arts=$('article').map(e=>[e,(e.dataset.k+' '+e.textContent).toLowerCase()]),rows=$('#index tr').slice(1).map(e=>[e,e.textContent.toLowerCase()]);
 function f(){const w=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),on=w.length>0;let k=0;
 for(const[e,t]of arts){const h=w.every(x=>t.includes(x));e.hidden=!h;k+=h}
-let r=0;for(const[e,t]of rows){const h=w.every(x=>t.includes(x));e.hidden=!h;r+=h}
-$('section').forEach(s=>{if(s.id!='index')s.hidden=on&&!s.querySelector('article:not([hidden])')});
-document.getElementById('start').hidden=on;n.textContent=on?(k||r?`${k} entries, ${r} packages`:'Nothing matches. Try a shorter word.'):''}
+let c=0;for(const[e,t]of trs){const h=w.every(x=>t.includes(x));e.hidden=!h;c+=h}k+=c;let r=0;for(const[e,t]of rows){const h=w.every(x=>t.includes(x));e.hidden=!h;r+=h}
+$('section').forEach(s=>s.hidden=on&&(s.id=='index'?!r:!s.querySelector('article:not([hidden])')));
+st.hidden=on&&!c;[...st.children].forEach(e=>e.hidden=on);if(on)cmds.forEach(t=>{const h=![...t.rows].slice(1).some(x=>!x.hidden);t.parentElement.hidden=h;t.parentElement.previousElementSibling.hidden=h});
+const mt=document.querySelector('main').offsetTop;if(on&&scrollY>mt)scrollTo(0,mt);n.textContent=on?(k||r?`${k} ${k==1?'entry':'entries'}, ${r} ${r==1?'package':'packages'}`:'Nothing matches. Try a shorter word.'):''}
 q.addEventListener('input',f);
 $('nav a').forEach(a=>a.addEventListener('click',()=>{q.value='';f()}));
 document.addEventListener('keydown',e=>{if(e.key=='/'&&e.target.tagName!='INPUT'){e.preventDefault();q.focus()}});
 const pre=$('.c pre,#start td code,#start li code').map(e=>[e,e.textContent]),vs=$('.v input');
-function sub(){pre.forEach(([e,t])=>{if(t.startsWith('export IP='))return;vs.forEach(i=>{if(i.value)t=t.replace(new RegExp('\\$'+i.dataset.v+'(?![A-Za-z0-9_])','g'),()=>i.dataset.v=='P'&&/[^\w.\/:=@%+-]/.test(i.value)?"'"+i.value.replaceAll("'","'\\''")+"'":i.value)});e.textContent=t})}
+const esc=(v,x,at,t)=>{if(v!='P')return x;if((t.slice(0,at).match(/"/g)||[]).length%2)return x.replace(/[\\"$`]/g,'\\$&');return/[^\w.\/:=@%+-]/.test(x)?"'"+x.replaceAll("'","'\\''")+"'":x};
+const val={};
+function sub(){vs.forEach(i=>val[i.dataset.v]=i.value);pre.forEach(([e,t])=>{if(!t.startsWith('export IP='))e.textContent=t.replace(/\$([A-Z]+)(?![A-Za-z0-9_])/g,(m,v,at)=>val[v]?esc(v,val[v],at,t):m)})}
+cmds.forEach(t=>[...t.rows].slice(1).forEach(r=>{const d=r.cells[r.cells.length-1],e=d.querySelector('code');if(e){const b=document.createElement('button');b.type='button';b.className='tc';b.textContent='Copy';b.setAttribute('aria-label','Copy command');e.after(b)}}));
+const vt=document.getElementById('vt');vt.addEventListener('click',()=>vt.setAttribute('aria-expanded',vt.getAttribute('aria-expanded')!='true'));
 vs.forEach(i=>i.addEventListener('input',sub));
-document.addEventListener('click',async e=>{if(e.target.matches('.c button')){const p=e.target.previousElementSibling;try{await navigator.clipboard.writeText(p.textContent);e.target.textContent='Copied'}catch{getSelection().selectAllChildren(p);e.target.textContent='Selected'}setTimeout(()=>e.target.textContent='Copy',1200)}});
+document.addEventListener('click',async e=>{if(e.target.matches('.c button,.tc')){const p=e.target.previousElementSibling;try{await navigator.clipboard.writeText(p.textContent);e.target.textContent='Copied'}catch{getSelection().selectAllChildren(p);e.target.textContent='Selected'}setTimeout(()=>e.target.textContent='Copy',1200)}});
 </script></html>

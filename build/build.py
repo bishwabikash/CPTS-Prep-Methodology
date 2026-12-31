@@ -73,7 +73,7 @@ for s in S:
     body.append('</section>')
 idx=''.join(f'<tr><td>{p}<small>{html.escape(I[p]["ver"])}</small></td><td>{html.escape(I[p]["desc"])}</td><td><code>{" ".join(I[p]["bins"]) or "(library or data)"}</code></td><td><a href="#{where[p]["id"]}">{where[p]["t"].split(".")[0]}</a></td></tr>' for p in sorted(I))
 nav='<a href="#start">Start here</a>'+''.join(f'<a href="#{s["id"]}">{inl(s["t"])}</a>' for s in S)+'<a href="#index">Full package index</a>'
-vs=''.join(f'<label>{v}<input data-v="{v}" placeholder="{h}" autocomplete=off spellcheck=false></label>' for v,h in [('IP','10.10.11.5'),('DOM','box.htb'),('DC','10.10.11.5'),('URL','http://box.htb'),('LHOST','10.10.14.2'),('U','user'),('P','password'),('NTHASH','NT hash')])
+vs=''.join(f'<label>${v} {n}<input data-v="{v}" placeholder="{h}" autocomplete=off spellcheck=false></label>' for v,n,h in [('IP','target','10.10.11.5'),('DOM','domain','box.htb'),('DC','DC address','10.10.11.5'),('URL','web target','http://box.htb'),('LHOST','your address','10.10.14.2'),('U','user','user'),('P','password','password'),('NTHASH','NT hash','32 hex characters')])
 page=open('tpl.html').read()
 for a,b in dict(LEAD=inl(lead),NAV=nav,VARS=vs,START=md(open('play.md').read()),BODY='\n'.join(body),IDX=idx).items(): page=page.replace('{{'+a+'}}',b)
 open('../kali-field-manual.html','w').write(page)

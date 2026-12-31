@@ -1988,7 +1988,7 @@ PassDetective extract
 Loop: get a credential → collect with BloodHound → find the edge → abuse it → repeat. Kerberos needs your clock within 5 minutes of the DC (`sudo ntpdate $DC`, or `faketime` for one command) and correct names in `/etc/hosts`.
 
 ### impacket-scripts, python3-impacket
-**Core AD toolkit** for Kerberos, SMB, LDAP and MSSQL: roasting, credential dumping, remote shells, relaying. Commands start with impacket-.
+**Core AD toolkit** for Kerberos, SMB, LDAP and MSSQL: Kerberoasting, AS-REP roasting, credential dumping, remote shells, relaying. Commands start with impacket-.
 
 ```bash
 impacket-GetNPUsers $DOM/ -usersfile users.txt -no-pass -dc-ip $DC
