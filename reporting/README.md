@@ -18,7 +18,7 @@
 
 ## SysReptor (HTB Official) — Primary Flow
 
-Primary tool: **SysReptor** with the official **HTB CPTS design** (https://docs.sysreptor.com/demo-reports/). Cloud or self-hosted both work for the exam.
+Primary tool: **SysReptor** with the official **HTB CPTS design** (https://docs.sysreptor.com/demo-reports). Cloud or self-hosted both work for the exam.
 
 ### Day 0 — SysReptor setup
 
@@ -27,14 +27,13 @@ Primary tool: **SysReptor** with the official **HTB CPTS design** (https://docs.
 git clone https://github.com/Syslifters/sysreptor.git
 cd sysreptor/deploy && bash install.sh        # docker-compose stack on :8000
 
-# 2. Download the HTB CPTS design + import:
-curl -LO https://docs.sysreptor.com/assets/reports/htb-designs.tar.gz
-tar xf htb-designs.tar.gz
+# 2. Get the HTB CPTS design + import. The old htb-designs.tar.gz link is dead (404, checked 2027-01-01);
+#    find the current one before the clock starts: https://docs.sysreptor.com/demo-reports
 # Import via UI: Designs → Import → htb-designs.tar.gz
 # OR via CLI (see below — install reptor first)
 
 # 3. Install the reptor CLI (Python pip):
-pip install reptor
+pipx install reptor
 reptor conf                                    # interactive auth setup (URL + API token)
 # Token: in SysReptor UI → User → API Tokens → Create
 ```
@@ -43,11 +42,11 @@ reptor conf                                    # interactive auth setup (URL + A
 
 ```bash
 # Create project from HTB CPTS design
-reptor createproject --name "CPTS Exam YYYYMMDD" --design "HTB CPTS"
+reptor createproject --name "CPTS Exam YYYYMMDD" --design <DESIGN_UUID>   # UUID from the design URL, not its name
 # Output includes the project URL — bookmark it; this is where ALL findings go.
 
 # Verify
-reptor project --list
+reptor project --search "CPTS Exam"
 ```
 
 ### Capture cadence — what to log to SysReptor at each phase boundary
@@ -68,22 +67,22 @@ reptor project --list
 ### `reptor` CLI — exam-day workflow
 
 ```bash
-# Import nmap output as findings (auto-creates open-port findings)
-reptor nmap -i nmap.xml --push-findings
+# Upload nmap output as a formatted note (nmap has no --push-findings)
+reptor nmap --xml --upload -i nmap.xml
 
 # Pull a finding template by tag, fill placeholders, push to project
 reptor findingfromtemplate --tags ad,kerberoast
 reptor findingfromtemplate --tags adcs,esc1
 
-# Push image → SysReptor (returns markdown link to embed in finding)
-reptor file --upload screenshots/foothold.png
+# Push image → SysReptor (adds a markdown link in Notes; copy it into the finding)
+reptor file screenshots/foothold.png
 # → ![Image](/assets/<UUID>/foothold.png)  (paste into description)
 
 # Export findings as TOML/JSON for backup
-reptor exportfindings -o cpts-backup.json
+reptor exportfindings --format json -o cpts-backup.json
 
 # Generate the PDF
-reptor render --project-id <UUID>             # or render via UI: Project → Render → PDF
+reptor -p <PROJECT_UUID> project --render -o report.pdf   # or render via UI: Project → Render → PDF
 ```
 
 ### HTB CPTS finding fields (standard SysReptor schema)
@@ -108,7 +107,7 @@ When writing findings on Days 8-10, fill these fields per the HTB CPTS design:
 ```text
 End of every exam day:
   1. Open SysReptor project → Notes → ensure today's findings are captured
-  2. reptor exportfindings -o backup-day-N.json   # off-host backup
+  2. reptor exportfindings --format json -o backup-day-N.json   # off-host backup
   3. Update Notes "TOMORROW" node with first target for Day N+1
   4. Snapshot: zip the loot_<HOST>_<TIMESTAMP>/ dirs from recon scripts to a backup
 ```

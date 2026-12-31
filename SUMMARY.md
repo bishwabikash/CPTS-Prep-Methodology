@@ -42,6 +42,7 @@
 ## Reference
 
 * [Cheatsheet](cheatsheet.md)
+* [Kali Field Manual](kali-field-manual.md)
 * [Automation Scripts](automation/README.md)
 
 ## Reporting

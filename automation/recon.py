@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import os
+import pwd
 import re
 import shutil
 import subprocess
@@ -93,6 +94,28 @@ TOOLS = {
     "curl":          "curl",
     "smtp-user-enum":"smtp-user-enum",
 }
+
+USERNAME_LISTS = (
+    "/usr/share/seclists/Usernames/jsmith.txt",
+    "/usr/share/spray/name-lists/statistically-likely-usernames/jsmith.txt",
+    "/usr/share/seclists/Usernames/xato-net-10-million-usernames-dup.txt",
+)
+
+def default_username_list() -> str | None:
+    return next((p for p in USERNAME_LISTS if os.path.exists(p)), None)
+
+def add_invoking_user_bins() -> None:
+    # sudo's secure_path hides per-user installs (go, cargo, pipx), so kerbrute and
+    # rusthound-ce were skipped as "not installed". Appended, so system binaries win.
+    user = os.environ.get("SUDO_USER")
+    if os.geteuid() != 0 or not user or user == "root":
+        return
+    try:
+        home = pwd.getpwnam(user).pw_dir
+    except KeyError:
+        return
+    dirs = [os.path.join(home, d) for d in ("go/bin", ".cargo/bin", ".local/bin")]
+    os.environ["PATH"] = os.pathsep.join([os.environ.get("PATH", ""), *filter(os.path.isdir, dirs)])
 
 def have(tool: str) -> bool:
     return shutil.which(TOOLS.get(tool, tool)) is not None
@@ -1345,8 +1368,8 @@ def host_mode(args) -> int:
             ("[NXC] timeroast (pre-Win2k computer accounts)",
              cap(f"nxc smb {dc_ip} -M timeroast 2>&1 | head -30", timeout=60)),
             ("[KERBRUTE] no-preauth user enum",
-             cap(f"kerbrute userenum --dc {dc_ip} -d {domain} /usr/share/seclists/Usernames/jsmith.txt 2>&1 | head -50", timeout=120)
-             if os.path.exists("/usr/share/seclists/Usernames/jsmith.txt") else "(kerbrute or seclists/Usernames/jsmith.txt missing)"),
+             cap(f"kerbrute userenum --dc {dc_ip} -d {domain} {default_username_list()} 2>&1 | head -50", timeout=120)
+             if have("kerbrute") and default_username_list() else "(kerbrute or a username list is missing)"),
             ("[DNS] domain SRV records",
              "\n".join(cap(f"dig +short SRV {srv}.{domain} @{dc_ip}") for srv in
                        ("_ldap._tcp","_kerberos._tcp","_kpasswd._tcp","_gc._tcp","_ldap._tcp.gc._msdcs"))),
@@ -1682,6 +1705,7 @@ def main() -> int:
         ap.print_help()
         return 1
     args = ap.parse_args()
+    add_invoking_user_bins()
 
     # ── HOST MODE ── post-foothold on-host enumeration (no scanning, no IP needed)
     if args.mode == "host":
