@@ -1,14 +1,14 @@
 # Kali CTF and pentest field manual
 
-853 security packages providing 2063 commands, plus the tools you installed outside apt. Generated 2027-01-01 from this machine's package database (Kali 2026.4). Use these tools only on systems you own or have written permission to test.
+853 security packages providing 2063 commands, plus the tools you installed outside apt. Versions are from this machine's package database on 2027-01-01 (Kali 2026.4). Use these tools only on systems you own or have written permission to test.
 
 ## Set your variables once
-Every example uses these names. Export them in your shell and you can paste commands unchanged, or fill in the boxes at the top of the HTML version.
+Every example uses these names. Export them in your shell and you can paste commands unchanged, or fill in the boxes at the top of the HTML version. A few examples also use `$GW` (gateway), `$BSSID` (access point) and `$TENANT` (Entra ID tenant): replace those by hand.
 ```
 export IP=10.10.11.5 DOM=box.htb DC=10.10.11.5 URL=http://box.htb LHOST=10.10.14.2 U=user P='password' NTHASH=
 ```
 ## Where this fits in the CPTS methodology
-The methodology says what to do next; this manual says how to run the tool. Check the machine first with `automation/toolcheck.sh`.
+The methodology says what to do next; this manual says how to run the tool. Check the machine first with `bash automation/toolcheck.sh`.
 
 | You are at | Methodology file | Sections here |
 |---|---|---|
@@ -4797,7 +4797,7 @@ xspy
 | udptunnel | 1.1-12+b1 | tunnel UDP packets over a TCP connection | udptunnel | 10 |
 | uhd-host | 4.9.0.1-1.4+b2 | universal hardware driver for Ettus Research products - host apps | rfnoc_image_builder rfnoc_modtool uhd_adc_self_cal uhd_cal_rx_iq_balance uhd_cal_tx_dc_offset uhd_cal_tx_iq_balance uhd_config_info uhd_find_devices uhd_image_loader uhd_images_downloader uhd_usrp_probe usrp2_card_burner usrpctl | 18 |
 | uhd-images | 4.0.0.0-0kali2 | Various UHD Images | (library or data) | 18 |
-| unar | 1.10.8+ds1-10 | Unarchiver for a variety of file formats | lsar unar | 15 |
+| unar | 1.10.8+ds1-10+b1 | Unarchiver for a variety of file formats | lsar unar | 15 |
 | unblob | 26.6.4+ds-0kali1 | accurate, fast, and easy-to-use extraction suite (Python 3) | unblob | 15 |
 | undbx | 0.21-4 | tool to extract, recover and undelete e-mail messages from .dbx files | undbx | 15 |
 | unhide | 20240510-2 | forensic tool to find hidden processes and ports | unhide unhide-linux unhide-posix unhide-tcp unhide_rb | 15 |

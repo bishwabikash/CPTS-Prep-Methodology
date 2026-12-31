@@ -1,4 +1,4 @@
-import subprocess,re,json,collections,glob
+import subprocess,re,json,glob,datetime
 out=subprocess.run(['dpkg-query','-W','-f=${Package}\x1f${db:Status-Abbrev}\x1f${Version}\x1f${binary:Summary}\x1f${Homepage}\x1f${Depends}, ${Recommends}\x1e'],capture_output=True,text=True).stdout
 P={}
 for r in out.split('\x1e'):
@@ -17,7 +17,7 @@ res={}
 for p in m:
     fl=subprocess.run(['dpkg','-L',p],capture_output=True,text=True).stdout.split('\n')
     res[p]=dict(ver=P[p][1],desc=P[p][2],url=P[p][3],bins=sorted({x.split('/')[-1] for x in fl if re.match(r'^(/usr)?/(s?bin|games)/[^/]+$',x)}))
-json.dump(res,open('inv.json','w'),indent=0); print(len(res))
+json.dump(dict(date=datetime.date.today().isoformat(),packages=res),open('inv.json','w'),indent=0); print(len(res))
 man=subprocess.run(['apt-mark','showmanual'],capture_output=True,text=True).stdout.split()
 print('MANUAL not in inv:',' '.join(x for x in man if x not in res and not x.startswith(('kali-','lib','fonts','linux-'))))
 for p in ['impacket-scripts','python3-impacket','hashcat-utils','john','metasploit-framework','thc-ipv6','sleuthkit','oletools','hcxtools','responder','krbrelayx','passing-the-hash','nmap','dsniff','ipv6toolkit','irpas','readpe','poshc2','plaso','sippts','sipvicious','wifipumpkin3','osrframework','smbclient','samba-common-bin','ubertooth','netsniff-ng','vpnc','spike','kali-menu','snmp','rizin','radare2','mdbtools','cloudbrute']:

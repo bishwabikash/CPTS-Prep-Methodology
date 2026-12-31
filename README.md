@@ -34,7 +34,7 @@ A comprehensive, exam-ready methodology suite for HackTheBox CPTS certification 
 
 ```bash
 # 0. One-shot check of everything below: tools, versions, wordlists, disk, VPN
-automation/toolcheck.sh
+bash automation/toolcheck.sh
 
 # 1. Tooling sanity — pin known-working versions
 nxc --version                              # NetExec ≥ 1.5.1 (CVE-2026-27884: spider_plus path traversal pre-1.5.1)

@@ -235,11 +235,11 @@ if [ -n "$DOMAIN" ] && [ -n "$DC_IP" ]; then
 
     section "[KERBRUTE] no-preauth users (free hash)"
     USERLIST=""
-    for f in /usr/share/seclists/Usernames/jsmith.txt /usr/share/spray/name-lists/statistically-likely-usernames/jsmith.txt /usr/share/seclists/Usernames/xato-net-10-million-usernames-dup.txt; do
+    for f in /usr/share/seclists/Usernames/jsmith.txt /usr/share/spray/name-lists/statistically-likely-usernames/jsmith.txt /usr/share/seclists/Usernames/Names/names.txt; do
       [ -f "$f" ] && { USERLIST=$f; break; }
     done
     if command -v kerbrute >/dev/null 2>&1 && [ -n "$USERLIST" ]; then
-      run "kerbrute userenum --dc $DC_IP -d $DOMAIN $USERLIST 2>&1 | head -50"
+      run "to 120 kerbrute userenum --dc $DC_IP -d $DOMAIN $USERLIST 2>&1 | head -50"
     else
       echo "(kerbrute or a username list is missing)"
     fi

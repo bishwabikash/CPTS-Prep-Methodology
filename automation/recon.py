@@ -98,7 +98,7 @@ TOOLS = {
 USERNAME_LISTS = (
     "/usr/share/seclists/Usernames/jsmith.txt",
     "/usr/share/spray/name-lists/statistically-likely-usernames/jsmith.txt",
-    "/usr/share/seclists/Usernames/xato-net-10-million-usernames-dup.txt",
+    "/usr/share/seclists/Usernames/Names/names.txt",
 )
 
 def default_username_list() -> str | None:
@@ -1368,7 +1368,7 @@ def host_mode(args) -> int:
             ("[NXC] timeroast (pre-Win2k computer accounts)",
              cap(f"nxc smb {dc_ip} -M timeroast 2>&1 | head -30", timeout=60)),
             ("[KERBRUTE] no-preauth user enum",
-             cap(f"kerbrute userenum --dc {dc_ip} -d {domain} {default_username_list()} 2>&1 | head -50", timeout=120)
+             cap(f"timeout 110 kerbrute userenum --dc {dc_ip} -d {domain} {default_username_list()} 2>&1 | head -50", timeout=120)
              if have("kerbrute") and default_username_list() else "(kerbrute or a username list is missing)"),
             ("[DNS] domain SRV records",
              "\n".join(cap(f"dig +short SRV {srv}.{domain} @{dc_ip}") for srv in

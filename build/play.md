@@ -1,10 +1,10 @@
 ## Set your variables once
-Every example uses these names. Export them in your shell and you can paste commands unchanged, or fill in the boxes at the top of the HTML version.
+Every example uses these names. Export them in your shell and you can paste commands unchanged, or fill in the boxes at the top of the HTML version. A few examples also use `$GW` (gateway), `$BSSID` (access point) and `$TENANT` (Entra ID tenant): replace those by hand.
 ```
 export IP=10.10.11.5 DOM=box.htb DC=10.10.11.5 URL=http://box.htb LHOST=10.10.14.2 U=user P='password' NTHASH=
 ```
 ## Where this fits in the CPTS methodology
-The methodology says what to do next; this manual says how to run the tool. Check the machine first with `automation/toolcheck.sh`.
+The methodology says what to do next; this manual says how to run the tool. Check the machine first with `bash automation/toolcheck.sh`.
 
 | You are at | Methodology file | Sections here |
 |---|---|---|
